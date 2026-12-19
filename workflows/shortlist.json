@@ -1,0 +1,18 @@
+{
+  "name": "Replace Amadeus Flight Offers Search with a five-fare shortlist",
+  "active": false,
+  "settings": {"executionOrder":"v1"},
+  "nodes": [
+    {"name":"Start","type":"n8n-nodes-base.manualTrigger","typeVersion":1,"position":[0,0],"parameters":{}},
+    {"name":"Search one way","type":"n8n-nodes-ignav.ignav","typeVersion":1,"position":[240,0],"parameters":{"operation":"search","origin":"SFO","destination":"JFK","departureDate":"={{ $now.toUTC().plus({days: 30}).toISODate() }}","adults":1,"options":{}},"notes":"Choose an Ignav credential and edit the route. One metered search. Each offer includes a whole-party price and its verification status.","notesInFlow":true},
+    {"name":"Separate itineraries","type":"n8n-nodes-base.splitOut","typeVersion":1,"position":[480,0],"parameters":{"fieldToSplitOut":"itineraries","include":"allOtherFields","options":{"destinationFieldName":"offer"}}},
+    {"name":"Sort by total","type":"n8n-nodes-base.sort","typeVersion":1,"position":[720,0],"parameters":{"type":"simple","sortFieldsUi":{"sortField":[{"fieldName":"offer.price.amount","order":"ascending"}]},"options":{}}},
+    {"name":"Keep 5","type":"n8n-nodes-base.limit","typeVersion":1,"position":[960,0],"parameters":{"maxItems":5,"keep":"firstItems"}}
+  ],
+  "connections": {
+    "Start": {"main":[[{"node":"Search one way","type":"main","index":0}]]},
+    "Search one way": {"main":[[{"node":"Separate itineraries","type":"main","index":0}]]},
+    "Separate itineraries": {"main":[[{"node":"Sort by total","type":"main","index":0}]]},
+    "Sort by total": {"main":[[{"node":"Keep 5","type":"main","index":0}]]}
+  }
+}

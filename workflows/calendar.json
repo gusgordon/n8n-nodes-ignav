@@ -1,0 +1,22 @@
+{
+  "name": "Replace Amadeus Flight Cheapest Date Search with a week of estimates and a flight search",
+  "active": false,
+  "settings": {"executionOrder":"v1"},
+  "nodes": [
+    {"name":"Start","type":"n8n-nodes-base.manualTrigger","typeVersion":1,"position":[0,0],"parameters":{}},
+    {"name":"Compare seven dates","type":"n8n-nodes-ignav.ignav","typeVersion":1,"position":[240,0],"parameters":{"operation":"calendar","origin":"SFO","destination":"JFK","departureDate":"={{ $now.toUTC().plus({days: 30}).toISODate() }}","adults":1,"endDate":"={{ $now.toUTC().plus({days: 36}).toISODate() }}"},"notes":"Set the same credential on both Ignav nodes. One metered calendar request plus at most one exact search. Calendar estimates can differ from available fares.","notesInFlow":true},
+    {"name":"Separate dates","type":"n8n-nodes-base.splitOut","typeVersion":1,"position":[480,0],"parameters":{"fieldToSplitOut":"dates","include":"allOtherFields","options":{"destinationFieldName":"day"}}},
+    {"name":"Has an estimate","type":"n8n-nodes-base.filter","typeVersion":2.2,"position":[720,0],"parameters":{"conditions":{"options":{"caseSensitive":true,"leftValue":"","typeValidation":"strict","version":2},"combinator":"and","conditions":[{"leftValue":"={{ $json.day.status === \"priced\" && $json.day.price != null }}","rightValue":true,"operator":{"type":"boolean","operation":"true","singleValue":true}}]},"options":{}}},
+    {"name":"Sort by total","type":"n8n-nodes-base.sort","typeVersion":1,"position":[960,0],"parameters":{"type":"simple","sortFieldsUi":{"sortField":[{"fieldName":"day.price.amount","order":"ascending"}]},"options":{}}},
+    {"name":"Keep 1","type":"n8n-nodes-base.limit","typeVersion":1,"position":[1200,0],"parameters":{"maxItems":1,"keep":"firstItems"}},
+    {"name":"Check exact fares","type":"n8n-nodes-ignav.ignav","typeVersion":1,"position":[1440,0],"parameters":{"operation":"search","origin":"={{ $json.origin }}","destination":"={{ $json.destination }}","departureDate":"={{ $json.day.departure_date }}","adults":"={{ $('Compare seven dates').params.adults }}","options":{}}}
+  ],
+  "connections": {
+    "Start": {"main":[[{"node":"Compare seven dates","type":"main","index":0}]]},
+    "Compare seven dates": {"main":[[{"node":"Separate dates","type":"main","index":0}]]},
+    "Separate dates": {"main":[[{"node":"Has an estimate","type":"main","index":0}]]},
+    "Has an estimate": {"main":[[{"node":"Sort by total","type":"main","index":0}]]},
+    "Sort by total": {"main":[[{"node":"Keep 1","type":"main","index":0}]]},
+    "Keep 1": {"main":[[{"node":"Check exact fares","type":"main","index":0}]]}
+  }
+}
