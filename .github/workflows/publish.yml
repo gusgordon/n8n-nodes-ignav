@@ -1,4 +1,4 @@
-name: Publish n8n-nodes-ignav
+name: Stage n8n-nodes-ignav for npm approval
 on:
   workflow_dispatch:
     inputs:
@@ -29,7 +29,7 @@ jobs:
           name: node-package
           path: n8n-nodes-ignav-*.tgz
           if-no-files-found: error
-  publish:
+  stage:
     needs: build
     permissions:
       id-token: write
@@ -42,7 +42,4 @@ jobs:
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 24
-          registry-url: https://registry.npmjs.org
-      - run: npm publish ./n8n-nodes-ignav-*.tgz --ignore-scripts --provenance --access public
-        env:
-          NODE_AUTH_TOKEN: ${{ secrets.NPM_BOOTSTRAP_TOKEN }}
+      - run: npm stage publish ./n8n-nodes-ignav-*.tgz --ignore-scripts --provenance --access public
