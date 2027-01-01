@@ -2,7 +2,15 @@
 
 Compare flight prices in n8n with [Ignav](https://ignav.com/docs/quickstart). The node also works as an AI tool.
 
-Install `n8n-nodes-ignav` through Community Nodes on a self-hosted instance. For local development use Node.js 24, `npm install` and `npm run dev`. Add an **Ignav API** credential with the key from your [dashboard](https://ignav.com/dashboard). Testing the key makes one metered airport lookup. See [request pricing](https://ignav.com/pricing).
+## Installation
+
+In self-hosted n8n, go to **Settings → Community nodes → Install**. Enter `n8n-nodes-ignav` and click **Install**.
+
+## Authentication
+
+Copy your API key from the [Ignav dashboard](https://ignav.com/dashboard). In n8n, create an **Ignav API** credential, paste the key into **API Key** and save it. Testing the credential costs [one airport lookup](https://ignav.com/pricing).
+
+## Operations
 
 - **Search Flights** takes airport or metro codes, a departure date (YYYY-MM-DD) and an adult count. For a round trip set **Options → Return Date**. Prices cover the party in the US market. Check each price's verification status.
 - **Find Cheapest Dates** compares one-way estimates for up to 31 consecutive departure dates. Skip unpriced dates. Search an exact date for itineraries.
@@ -10,8 +18,12 @@ Install `n8n-nodes-ignav` through Community Nodes on a self-hosted instance. For
 
 ## Replacing Amadeus workflows
 
-Import a [workflow JSON](workflows), set credentials on each Ignav node and click **Execute Workflow**. All three start manually, use future dates and stop on empty results.
+Download one of the JSON files below and import it into n8n. Select your **Ignav API** credential on each Ignav node and click **Execute Workflow**. All three start manually, use future dates and stop on empty results.
 
-- [One-way shortlist](workflows/shortlist.json) sorts by total and keeps five. Map Amadeus `originLocationCode`, `destinationLocationCode` and `departureDate` to Origin, Destination and Departure Date.
-- [Return budget](workflows/return-budget.json) maps `returnDate` to Return Date and filters whole-trip fares at $500 USD. Edit the amount in the Filter node.
-- [Flexible week](workflows/calendar.json) compares seven estimates and checks the cheapest priced day with one exact search. This uses at most two requests.
+- [One-way shortlist](https://github.com/gusgordon/n8n-nodes-ignav/blob/main/workflows/shortlist.json) sorts by total and keeps five. Map Amadeus `originLocationCode`, `destinationLocationCode` and `departureDate` to Origin, Destination and Departure Date.
+- [Return budget](https://github.com/gusgordon/n8n-nodes-ignav/blob/main/workflows/return-budget.json) maps `returnDate` to Return Date and filters whole-trip fares at $500 USD. Edit the amount in the Filter node.
+- [Flexible week](https://github.com/gusgordon/n8n-nodes-ignav/blob/main/workflows/calendar.json) compares seven estimates and checks the cheapest priced day with one exact search. This uses at most two requests.
+
+## Local development
+
+With Node.js 24 installed, run `npm install` and then `npm run dev`.
